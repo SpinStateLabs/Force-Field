@@ -60,6 +60,8 @@ force/
 
 State lives outside the plugin at `~/.claude/state/force.json` so it survives plugin updates.
 
+At the start of every Claude Code session the `force-field` SessionStart hook injects the FORCE components that state turns on (a project's `.claude/state/force.json` wins over the user-level file). A project with a `field-manifest.yaml` uses the preset its `runtime_protocol` declares instead.
+
 ## When the skill auto-applies
 
 Without explicit invocation, the skill activates when:
