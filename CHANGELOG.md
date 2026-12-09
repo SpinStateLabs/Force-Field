@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force-field — 2.3.1 / force — 2.3.1 / marketplace — 2.3.1 — 2026-12-09
+
+### Fixed
+
+- **FORCE now starts in every session, not only FIELD-governed ones.** The SessionStart hook (`hooks/field-compose.py`) injected FORCE only when the project had a `field-manifest.yaml` declaring `runtime_protocol: FORCE`. In a project without a manifest, sessions started with no FORCE context at all, even with FORCE switched on in `/force`. With no manifest file, the hook now reads the `/force` state (the project's `.claude/state/force.json`, else `~/.claude/state/force.json`) and injects the components it turns on. It reads the state file only, never creates or writes it; `master: false`, a missing or unreadable file injects nothing. A manifest that exists still decides: its preset wins, and a manifest that declares no FORCE still injects nothing.
+- `force` moves to 2.3.1 in lock-step; no content change.
+
+### Tests
+
+- `hooks/test/run_compose.sh`: 7 new cases (state fallback all-on and F+C, `master: false`, unreadable state, project state over user state, manifest without FORCE, manifest preset over state); every case runs with an empty home so the user's own state cannot leak in. 20/20 pass.
+
+---
+
 ## force — 2.3.0 / marketplace — 2.3.0 — 2026-11-07
 
 ### Changed
