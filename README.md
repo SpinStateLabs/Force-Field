@@ -122,7 +122,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## About Spin State Labs
 
-[Spin State Labs](https://spinstatelabs.ca) — a Waterloo-based AI and quantum company. We implement NetSuite Planning & Budgeting, Oracle EPBCS, and build AI-first Planning, Budgeting & Forecasting software. The Force Field Protocol is the internal standard we apply to every client deliverable. We share it because the EPM industry needs higher AI hygiene, and frameworks travel faster than they spread by accident.
+[Spin State Labs](https://spinstatelabs.ca) — a Waterloo-based AI and quantum company. The Force Field Protocol is the internal standard we apply to every client deliverable. We share it because the finance industry needs higher AI hygiene, and frameworks travel faster than they spread by accident.
 
 ## The prompt, directly
 
