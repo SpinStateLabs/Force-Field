@@ -179,8 +179,6 @@ An enforcement agent that continuously audits deployed agents against their FIEL
 
 Not committed. On the radar once FORCE + FIELD have production validation:
 
-- **`nspb-analyst`** — NetSuite Planning & Budgeting analyst skill with FORCE + FIELD compliance
-- **`epm-audit`** — Audit-focused skill for EPM deliverables
 - **`variance-narrator`** — Variance analysis with confidence-tagged commentary
 
 ---

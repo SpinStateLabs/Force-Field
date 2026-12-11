@@ -7,7 +7,7 @@ Thanks for the interest. A few ground rules.
 This marketplace is curated. It is not a community catalog. Plugins here align with Spin State Labs' areas of practice:
 
 - AI hygiene and prompt protocols
-- Financial planning & analysis (NetSuite, Oracle EPM, AI-first FP&A)
+- Financial planning & analysis (AI-first FP&A)
 - Agentic systems and workflow design
 - Audit-style and decision-support tooling
 
