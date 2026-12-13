@@ -17,7 +17,7 @@ Details: [plugins/force-field/README.md](plugins/force-field/README.md#what-it-r
 
 - The gate's command parser is an accident guard, not a security boundary. See [FIELD.md](plugins/force-field/FIELD.md).
 - Claude Code settings such as `disableAllHooks` (and `--bare`) turn the gate off, and managed settings can disable plugin hooks, which leaves governed projects unprotected until re-enabled.
-- Federated, Identity and Delegation remain declared in the manifest, not enforced. FIELD.md's "Runtime enforcement" section and the ledger-index subsection ("what remains Declared") say which controls the gate enforces. There is no separate Enforced-vs-Declared table in this repository yet.
+- Federated, Identity and Delegation remain declared in the manifest, not enforced. The [Enforced vs Declared](plugins/force-field/FIELD.md#enforced-vs-declared) table lists every control, its status and its limits.
 
 ## What's in the marketplace?
 
