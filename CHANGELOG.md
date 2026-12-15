@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force-field — 2.3.2 / marketplace — 2.3.2 — 2026-12-15
+
+### Added
+
+- **FIELD ops console** (`console/field_console.py`, command `/field-console`). A read-only, portable view of a project's Force-Field state: plugin version, FORCE and FIELD state, FIELD mode, the governing manifest, the kill switch, the session call counter, and the ledger (record count, counts by decision and rule, the last 50 decisions, hash-chain check). `--html OUT.html` writes one self-contained page (inline CSS, no scripts, no network); `--serve` shows the same page live on `127.0.0.1` only, refreshing every 10 s. Standard library only, Python 3.8+. Reads files read-only (the one write is the `--html` output, refused inside `.claude/state/` or on a governance file), redacts secret-looking keys and values, HTML-escapes every ledger value, refuses any bind address but `127.0.0.1`, and checks the chain by running `hooks/verify-ledger.py` rather than a second implementation. Ledgers are streamed; the chain check is skipped above 256 MiB (`--verify-cap-mb`).
+- `hooks/test/test_field_console.py` and `run_console.sh` (21 cases; in `run_all.sh` and the Linux CI job): missing sources, valid and tampered ledger, hostile `<script>` reason, redaction, non-loopback refusal, live server (GET only, foreign Host refused), and a before/after comparison of every file under the project and home directories.
+
+### Unchanged
+
+- `hooks/hooks.json`, the gate, `verify-ledger.py`, and the `force` plugin (stays 2.3.1).
+
+---
+
 ## force-field — 2.3.1 / force — 2.3.1 / marketplace — 2.3.1 — 2026-12-09
 
 ### Fixed
