@@ -221,7 +221,7 @@ h = json.load(open(sys.argv[1]))["hooks"]
 assert set(h) == {"PreToolUse", "PostToolUse", "SessionStart"}, set(h)  # SessionStart: FORCE composition (field-compose.sh)
 pre, post = h["PreToolUse"], h["PostToolUse"]
 assert len(pre) == 1 and pre[0]["matcher"] == "*" and len(pre[0]["hooks"]) == 1
-assert pre[0]["hooks"][0]["command"] == 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/field-gate.sh"' and pre[0]["hooks"][0]["timeout"] == 10
+assert pre[0]["hooks"][0]["command"] == 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/field-gate.sh"' and pre[0]["hooks"][0]["timeout"] == 30
 assert len(post) == 1 and post[0]["matcher"] == "*" and len(post[0]["hooks"]) == 1
 assert post[0]["hooks"][0]["type"] == "command" and post[0]["hooks"][0]["timeout"] == 10
 assert post[0]["hooks"][0]["command"] == 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/field-post.sh"'

@@ -7,7 +7,7 @@
 #
 # Each case runs `claude -p --plugin-dir <dir>` from a fresh, empty project directory (no field-manifest.yaml, so an
 # installed copy of the gate, if the user has one, finds no manifest and allows; it cannot block or mask a case):
-#   A  a copy of plugins/force-field whose hooks/field-gate.sh sleeps 20 s (past the 10 s timeout), hooks.json verbatim:
+#   A  a copy of plugins/force-field whose hooks/field-gate.sh sleeps 40 s (past the 30 s timeout), hooks.json verbatim:
 #      the shell call (Bash or PowerShell tool) must be BLOCKED (its tool_result is an error, no tool_result shows the
 #      echo's output);
 #   B  CONTROL: the same copy with "onFailure" removed from its hooks.json: the call must go through, which shows the
@@ -84,10 +84,10 @@ plugin() {
   cp -R "$SRC" "$d" && rm -rf "$d/hooks/test"
   cat > "$d/hooks/field-gate.sh" <<'STUB'
 #!/bin/sh
-# live-test stub: records that it started, then outlasts the 10 s hook timeout
+# live-test stub: records that it started, then outlasts the 30 s hook timeout
 echo "start $(date +%s.%N)" >> "$(dirname "$0")/stub-calls.log"
 cat > /dev/null
-sleep 20
+sleep 40
 echo "end $(date +%s.%N)" >> "$(dirname "$0")/stub-calls.log"
 exit 0
 STUB

@@ -7,6 +7,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force-field — 2.3.3 / marketplace — 2.3.3 — 2026-12-15
+
+### Changed
+- FIELD Enforcement Gate (PreToolUse `field-gate.sh`) timeout raised from 10 s to 30 s; `onFailure` stays `"block"`, so a gate that cannot answer still denies the call. Owner decision 2026-12-15: under heavy host load the 10 s limit blocked ordinary tool calls (gate measured at 0.6-0.7 s idle). Cost: a hung gate now holds a call up to 30 s before it is blocked. Tests updated to 30 s.
+
+---
+
 ## force-field — 2.3.2 / marketplace — 2.3.2 — 2026-12-15
 
 ### Added
