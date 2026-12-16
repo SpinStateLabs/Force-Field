@@ -1,4 +1,4 @@
-# force-field — Claude Code Plugin (2.3.2)
+# force-field — Claude Code Plugin (2.3.3)
 
 The **Force-Field Protocol** from Spin State Labs, in one package with three skills.
 

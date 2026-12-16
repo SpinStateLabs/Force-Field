@@ -78,8 +78,8 @@ report(True, "hooks.json parses as JSON")
 found = problems(shipped)
 report(not found, "shipped hooks.json: gate hook fails closed (onFailure block, explicit timeout, not async)", "; ".join(found))
 gate = [h for m, h in handlers(shipped, "PreToolUse") if h.get("command") == GATE]
-report(len(gate) == 1 and gate[0].get("onFailure") == "block" and gate[0].get("timeout") == 10,
-       "shipped gate entry: onFailure == 'block' and timeout == 10", repr(gate))
+report(len(gate) == 1 and gate[0].get("onFailure") == "block" and gate[0].get("timeout") == 30,
+       "shipped gate entry: onFailure == 'block' and timeout == 30", repr(gate))
 
 
 def mutant(label, expect, edit):
