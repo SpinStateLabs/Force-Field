@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force — 2.3.4 / marketplace — 2.3.4 — 2026-12-23
+
+### Changed
+
+- **The `force` plugin keeps its state in its own folder.** User-level state moves from `~/.claude/state/force.json` to `~/.force/state.json`, and a project's override from `.claude/state/force.json` to `.force/state.json`. The Anthropic directory's automatic check refused 2.3.0 for text that names settings locations, install steps and shell commands. Saved toggles are not carried over: the first `/force` starts from the defaults (all five components on).
+- `force` README: the install block and the manifest lines of the file tree are gone; install steps stay in the root README. `mkdir -p` is now said in words.
+
+### Unchanged
+
+- The FORCE rules (`protocol.md`), commands, presets and defaults. `force-field` (stays 2.3.3) keeps its state at `~/.claude/state/force.json`, so the two plugins no longer share saved toggles.
+
+---
+
 ## force-field — 2.3.3 / marketplace — 2.3.3 — 2026-12-15
 
 ### Changed

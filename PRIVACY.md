@@ -10,9 +10,9 @@ analytics, telemetry or accounts, and no server of ours is contacted.
 
 ## What the plugins do on your machine
 
-- **force**: Markdown instructions. It reads and writes one local file, `~/.claude/state/force.json`, which holds
+- **force**: Markdown instructions. It reads and writes one local file, `~/.force/state.json`, which holds
   your FORCE toggle settings.
-- **force-field**: the above, plus `~/.claude/state/field.json`, and the FIELD Enforcement Gate. The gate runs
+- **force-field**: the same toggle settings in `~/.claude/state/force.json`, plus `~/.claude/state/field.json`, and the FIELD Enforcement Gate. The gate runs
   locally on tool calls and, in a project that has a `field-manifest.yaml`, appends each decision to a local
   hash-chained ledger at `.claude/state/field-ledger.jsonl` in that project. Nothing is sent anywhere.
 

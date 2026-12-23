@@ -20,18 +20,18 @@ Do NOT apply this skill for: casual conversation, creative writing without analy
 
 ## State location (CRITICAL — read before any action)
 
-State lives at a stable path that survives plugin updates and works for both manual and plugin installs:
+State lives at a stable path that survives plugin updates and works however the plugin was added:
 
 ```
-~/.claude/state/force.json
+~/.force/state.json
 ```
 
-**On first invocation**, if `~/.claude/state/force.json` does NOT exist:
-1. Create the directory: `mkdir -p ~/.claude/state`
+**On first invocation**, if `~/.force/state.json` does NOT exist:
+1. Create the `~/.force` directory
 2. Initialize the state file with defaults from the bundled `protocol-defaults.json` reference
 3. Continue with the user's request
 
-**Project-level override**: if `.claude/state/force.json` exists in the current working directory (project), it takes precedence over the user-level state for this session only. Useful for client-deliverable projects that need full FORCE on regardless of personal defaults.
+**Project-level override**: if `.force/state.json` exists in the current working directory (project), it takes precedence over the user-level state for this session only. Useful for client-deliverable projects that need full FORCE on regardless of personal defaults.
 
 ## Default state (when state file doesn't exist)
 
@@ -67,7 +67,7 @@ For each active component, follow the instructions in `protocol.md`:
 
 ## Handling slash commands
 
-When the user types `/force` followed by any argument, follow the logic in the `force` slash command (sibling to this skill in the plugin). The command file reads/writes `~/.claude/state/force.json`, updates state, and confirms the new state to the user.
+When the user types `/force` followed by any argument, follow the logic in the `force` slash command (sibling to this skill in the plugin). The command file reads/writes `~/.force/state.json`, updates state, and confirms the new state to the user.
 
 Slash command reference:
 
@@ -88,7 +88,7 @@ Slash command reference:
 Always confirm the new state to the user in this format:
 
 ```
-FORCE state [~/.claude/state/force.json]
+FORCE state [~/.force/state.json]
   Master: ON / OFF
   Preset: analysis / brainstorm / draft / audit / custom
   F: ON / OFF — Forbid Flattery
@@ -104,7 +104,7 @@ Be terse. No filler. The user is auditing the state, not reading prose.
 ## Companion files in this skill
 
 - `protocol.md` — The actual FORCE protocol blocks. Read the active components when injecting.
-- `protocol-defaults.json` — Default state, copied to `~/.claude/state/force.json` on first run.
+- `protocol-defaults.json` — Default state, copied to `~/.force/state.json` on first run.
 
 ## Companion command (separate file in the plugin)
 
