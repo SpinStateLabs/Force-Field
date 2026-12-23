@@ -10,12 +10,12 @@ Handles all `/force *` invocations. Parse the argument, update state, confirm.
 
 State file path (in precedence order):
 
-1. `./.claude/state/force.json` (project-level, if it exists in the current working directory tree)
-2. `~/.claude/state/force.json` (user-level, always falls back here)
+1. `./.force/state.json` (project-level, if it exists in the current working directory tree)
+2. `~/.force/state.json` (user-level, always falls back here)
 
 **Always write back to the same file that was read.** Never auto-promote project state to user state without explicit instruction.
 
-**Bootstrap**: if neither file exists, create `~/.claude/state/force.json` by copying the bundled `skills/force/protocol-defaults.json` from this plugin. Make the `~/.claude/state/` directory if needed (`mkdir -p`).
+**Bootstrap**: if neither file exists, create `~/.force/state.json` by copying the bundled `skills/force/protocol-defaults.json` from this plugin. Make the `~/.force/` directory if needed.
 
 ## Argument parsing
 
@@ -44,7 +44,7 @@ After mutation:
 After any command (including read-only `status`), display state in this exact terse format. No filler. No prose.
 
 ```
-FORCE state [~/.claude/state/force.json]
+FORCE state [~/.force/state.json]
   Master: ON
   Preset: analysis
   F: ON — Forbid Flattery
@@ -58,7 +58,7 @@ FORCE state [~/.claude/state/force.json]
 If master is OFF, still show component states but tag them as inactive:
 
 ```
-FORCE state [~/.claude/state/force.json]
+FORCE state [~/.force/state.json]
   Master: OFF (skill is passive)
   Preset: analysis
   F: (was ON)
@@ -69,7 +69,7 @@ FORCE state [~/.claude/state/force.json]
   Updated: 2026-06-25T14:30:00Z
 ```
 
-If the project-level state is in effect, the path in brackets should reflect that (e.g. `./.claude/state/force.json`).
+If the project-level state is in effect, the path in brackets should reflect that (e.g. `./.force/state.json`).
 
 ## Usage help (when argument is invalid)
 

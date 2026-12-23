@@ -10,16 +10,7 @@ A toggleable FORCE protocol implementation for Claude Code. Five letters, five c
 - **C** — Chain-of-Thought
 - **E** — Express Uncertainty
 
-Each component is independently toggleable via the `/force` slash command. State persists across sessions in `~/.claude/state/force.json`.
-
-## Install
-
-```
-/plugin marketplace add SpinStateLabs/Force-Field
-/plugin install force@force-field
-/reload-plugins
-/force
-```
+Each component is independently toggleable via the `/force` slash command. State persists across sessions in `~/.force/state.json`.
 
 ## Usage
 
@@ -46,8 +37,6 @@ Each component is independently toggleable via the `/force` slash command. State
 
 ```
 force/
-├── .claude-plugin/
-│   └── plugin.json
 ├── skills/
 │   └── force/
 │       ├── SKILL.md                    # When and how to apply
@@ -58,7 +47,7 @@ force/
 └── README.md
 ```
 
-State lives outside the plugin at `~/.claude/state/force.json` so it survives plugin updates.
+State lives outside the plugin at `~/.force/state.json` so it survives plugin updates.
 
 ## When the skill auto-applies
 
