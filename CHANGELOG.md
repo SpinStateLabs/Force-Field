@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
-## force — 2.3.4 / marketplace — 2.3.4 — Unreleased
+## force — 2.3.4 / marketplace — 2.3.4 — 2026-12-23
 
 ### Changed
 
