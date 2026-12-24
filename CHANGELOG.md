@@ -63,6 +63,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ## [Unreleased]
 
+### Added (other coding agents, `harnesses/`; no plugin changes)
+
+- **The FIELD Enforcement Gate runs in OpenCode 1 and 2, GitHub Copilot CLI and Antigravity CLI.** `harnesses/install.py` sets up each agent's pre-tool hook; `field_harness.py` translates the call, has the unchanged `field-gate.py` judge it, and answers in the agent's own format. A gate that crashes, hangs or gets unreadable input denies the call, although Copilot (on a timeout) and Antigravity (on any hook failure) would let it through. Run against the real OpenCode 1.19.6, OpenCode 2.6.7 and Copilot CLI 1.0.129 on Linux with a scripted model; Antigravity only with simulated input. What stays uncovered is in `harnesses/README.md`. The folder is outside `plugins/`, so no listed plugin changes.
+
 ### Known limits (ledger shipper, `ledger/ledger_ship.py`; decision recorded 2026-11-07)
 
 - **The S3 sink has not been run against live AWS S3, by decision.** It was tested only against `moto` (a local mock). What `moto` cannot show, and what stays unverified: that real S3 enforces `IfNoneMatch: *` (an existing record or seal is never overwritten), and behaviour under Object Lock and versioning. Anyone using `s3://` should run `ledger_ship.py ship` and `verify` against a scratch bucket first, and try an overwrite. The Postgres and `dir:` sinks are tested as described in the 2.1.0 entry.

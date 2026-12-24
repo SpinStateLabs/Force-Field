@@ -1,0 +1,31 @@
+{
+  "opencode1": {
+    "permission": {
+      "bash": { "rm -rf *": "deny", "rm -fr *": "deny", "rm -r -f *": "deny", "rm -f -r *": "deny", "git push *--force*": "deny", "git push -f*": "deny" },
+      "edit": { "*field-manifest.yaml": "deny", "*.opencode/plugins/*": "deny" }
+    }
+  },
+  "opencode2": {
+    "permissions": [
+      { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+      { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
+      { "action": "shell", "resource": "rm -r -f *", "effect": "deny" },
+      { "action": "shell", "resource": "rm -f -r *", "effect": "deny" },
+      { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+      { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+      { "action": "edit", "resource": "*field-manifest.yaml", "effect": "deny" },
+      { "action": "edit", "resource": "*.opencode/plugins/*", "effect": "deny" }
+    ]
+  },
+  "copilot": [
+    "--deny-tool=shell(rm)",
+    "--deny-tool=shell(git push)",
+    "--deny-tool=write(field-manifest.yaml)",
+    "--deny-tool=write(.github/hooks/**)"
+  ],
+  "antigravity": {
+    "permissions": {
+      "deny": [ "command(rm -rf)", "command(rm -fr)", "command(rm -r -f)", "command(rm -f -r)", "command(git push --force)", "command(git push -f)", "command(sudo)" ]
+    }
+  }
+}

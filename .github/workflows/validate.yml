@@ -181,6 +181,8 @@ jobs:
         run: bash plugins/force-field/n8n/test/run_n8n.sh
       - name: Estate Connector tests (local mode, estate proxy, auth errors, manifest wiring)
         run: bash plugins/force-field/connector/test/run_connector.sh
+      - name: Other coding agents (OpenCode, Copilot, Antigravity adapters; simulated hook input)
+        run: python3 harnesses/test/test_harness.py
 
   # ADR-0080: the gate runs on Windows (Git Bash, as Claude Code runs hooks there) and must resolve junctions and
   # symlinks, strip extended-length prefixes and NTFS streams, and see 8.3 names. run_all.sh runs every suite, fails
@@ -213,3 +215,5 @@ jobs:
           git config --show-origin core.autocrlf || echo "core.autocrlf unset"
       - name: Run every gate suite (SKIPs must equal the allowlist; no CR in the launcher)
         run: bash plugins/force-field/hooks/test/run_all.sh
+      - name: Other coding agents (OpenCode, Copilot, Antigravity adapters; simulated hook input)
+        run: python3 harnesses/test/test_harness.py
