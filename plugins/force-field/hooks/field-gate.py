@@ -29,9 +29,11 @@ Reads field-manifest.yaml (schema field.spinstatelabs.ca/v1) from the project di
                           ls *.yaml | xargs rm, find -name '*.yaml' -delete) are expanded against the
                           governance paths; ls *, cat *.md and grep "x" are not. A Bash rm/rmdir/mv/
                           shred/unlink aimed at the project directory, a parent or .claude/ is denied.
-                          (1.5.2) A `cd <dir>` earlier in a Bash command, and the hook input's cwd (the shell's
-                          directory from an earlier call), are applied to the later words, so `cd .claude && rm -r
-                          state`, or `cd .claude` in one call and `rm -r state` in the next, name .claude/state.
+                          Relative words are read from the project root, from the hook input's cwd (the shell's
+                          directory from an earlier call, inside or outside the project) and from every literal
+                          `cd` in the command: `cd .claude && rm -r state`, or `cd .claude` in one call and `rm -r
+                          state` in the next, name .claude/state. (2.3.5) This holds for the rm/mv directory check,
+                          for E5 and for PowerShell too.
                           In PowerShell, and in any Bash command
                           that runs an interpreter or code string (python -c, node -e, perl -e, ruby -e, php -r,
                           sh -c, awk, ...), the protected names (the manifest, .claude/settings*.json, hooks.json,
@@ -105,6 +107,7 @@ DEFAULT_KILL = STATE_DIR + "/KILL"
 DEFAULT_LEDGER = STATE_DIR + "/field-ledger.jsonl"
 COUNTER_FILE = STATE_DIR + "/field-session-calls.json"
 LOCK_FILE = STATE_DIR + "/field-gate.lock"
+MAX_SHELL_DIRS = 128  # places one command's `cd`s may lead to (cd_dirs); a command with more is denied (E0)
 # Files under .claude/state/ that only a FIELD-governed project has (1.5.2). Any of them, or FIELD_MANIFEST
 # in the environment, means governance is expected: a missing manifest is then E0, not "nothing to do".
 STATE_ARTEFACTS = ("field-ledger.jsonl", "field-session-calls.json", "field-gate.lock", "KILL")
@@ -516,6 +519,31 @@ def _bare_name_resolves(s, root):
         return True
 
 
+_SHELL_DIRS = []  # where this call's shell may be, besides the project root (cd_dirs); set once by enforce()
+
+
+class OverBudget(Exception):
+    """Placing a command's words took longer than TIME_BUDGET_S: main() denies E0."""
+
+
+def _join(base, word):
+    """`word` (separators already '/') as seen from the directory `base`."""
+    return word if word.startswith(("/", "~")) or re.match(r"^[A-Za-z]:/", word) else posixpath.join(base, word)
+
+
+def _placed(word):
+    """A shell word as given (read from the project root) and, when it is relative, as seen from each directory in
+    _SHELL_DIRS. A generator with its own time check: words times directories can be a large number."""
+    yield word
+    w = _norm(word)
+    if not w or w.startswith("-") or _join("x", w) == w:  # empty, an option, or absolute
+        return
+    for d in _SHELL_DIRS:
+        if _overdue():
+            raise OverBudget()
+        yield posixpath.join(d, w)
+
+
 def _path_forms(raw, root, force=False):
     """Strings E2 matches for one value: as given (backslashes to '/') and, when it looks like a
     path (contains '/', starts with '~', or force), its normalised absolute form and, inside the
@@ -562,7 +590,9 @@ def _shell_words(cmd):
     lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|()<>")
     lex.whitespace_split = True
     lex.commenters = ""
-    return [(t.replace(MARK, ""), MARK in t) for t in lex]
+    # shlex returns a run of punctuation as one word: `(ls); rm x` would hide the `;` in `);`
+    return [(w.replace(MARK, ""), MARK in t) for t in lex
+            for w in (re.findall(r"[()]|[^()]+", t) if re.match(r"^[;&|()<>]+$", t) else [t])]
 
 
 def _shell_tokens(cmd):
@@ -655,7 +685,7 @@ def exec_suspect_tokens(cmd, depth=0, root=None, written=None):
         # A command word containing a separator is a path, not a PATH lookup: if it resolves to a
         # file this session wrote, the read-only exemption does not apply to it.
         runs_written = (written is not None and "/" in _norm(seg[i])
-                        and path_key(seg[i], root) in written)
+                        and any(path_key(p, root) in written for p in _placed(seg[i])))
         if runs_written or word not in READ_ONLY:
             out.extend(seg)
             if depth < 3:
@@ -1529,7 +1559,7 @@ def ps_as_bash(cmd):
     return re.sub(r"[(){}]", " ; ", text)
 
 
-def e2_targets(tool, ti, root, hits, cwd=None):
+def e2_targets(tool, ti, root, hits):
     """(targets, globs). targets: the strings E2's regexes run on: the target path (file tools); the
     whole command plus the words bash_e2_words selects (Bash); the whole text and every token,
     quoted strings re-tokenised (PowerShell, which has no parser); every string input and its tokens
@@ -1543,11 +1573,6 @@ def e2_targets(tool, ti, root, hits, cwd=None):
         cmd = shell_command(tool, ti)
         out.append(_norm(cmd))
         toks, globs = bash_e2_words(cmd, root, hits)
-        # A `cd` earlier in the command moves where the later relative words point (cd .claude && rm -r state).
-        dirs = cd_dirs(cmd, cwd_rel(cwd, root))
-        rel = lambda t: bool(t) and not _norm(t).startswith(("/", "~", "-")) and not re.match(r"^[A-Za-z]:/", _norm(t))  # noqa: E731
-        toks = toks + [posixpath.join(d, _norm(t)) for d in dirs for t in toks if rel(t)]
-        globs = globs + [posixpath.join(d, _norm(t)) for d in dirs for t in globs if rel(t)]
     elif tool == "PowerShell":
         cmd = shell_command(tool, ti)
         out.append(_norm(cmd))
@@ -1564,6 +1589,8 @@ def e2_targets(tool, ti, root, hits, cwd=None):
         for v in string_leaves(ti):
             out.append(_norm(v).strip())
             toks += text_tokens(v)
+    if tool in SHELL_TOOLS:
+        toks, globs = (list(dict.fromkeys(p for t in dict.fromkeys(ts) for p in _placed(t))) for ts in (toks, globs))
     for t in dict.fromkeys(toks):  # de-duplicated, order kept
         out += _path_forms(t, root)
     return out, globs
@@ -1695,14 +1722,14 @@ def dir_wipe_target(cmd, root, guard=(), depth=0):
                 continue
             if b == "mv" and t not in args:
                 continue
-            a, _ = _abs_norm(t, root)
-            if a == rootn + "/.claude":
-                return "the .claude directory"
-            if a == rootn or rootn.startswith(a.rstrip("/") + "/"):
-                return "the project directory"
-            for g, label in guard:
-                if a == g or g.startswith(a.rstrip("/") + "/"):
-                    return label
+            for a in (_abs_norm(p, root)[0] for p in _placed(t)):
+                if a == rootn + "/.claude":
+                    return "the .claude directory"
+                if a == rootn or rootn.startswith(a.rstrip("/") + "/"):
+                    return "the project directory"
+                for g, label in guard:
+                    if a == g or g.startswith(a.rstrip("/") + "/"):
+                        return label
     return None
 
 
@@ -1874,36 +1901,63 @@ def runs_code(cmd):
 
 
 def cwd_rel(cwd, root):
-    """The hook input's cwd as a path relative to the project root: '' for the root itself, for no cwd, and for a
-    directory outside the project. The shell's directory persists between calls, so `cd .claude` in one call
+    """The hook input's cwd: '' for the project root itself and for no cwd, relative to the root for a directory inside
+    the project, absolute for one outside it. The shell's directory persists between calls, so `cd .claude` in one call
     and `rm -r state` in the next must still read as .claude/state."""
     if not cwd or not isinstance(cwd, str):
         return ""
     a, rootn = _abs_norm(cwd, root)
-    return a[len(rootn) + 1:] if a.startswith(rootn + "/") else ""
+    if a == rootn:
+        return ""
+    return a[len(rootn) + 1:] if a.startswith(rootn + "/") else a
 
 
-def cd_dirs(cmd, base="", limit=8):
-    """Directories a Bash command runs in, besides the project root: `base` (the shell's directory when the call
-    began, root-relative) and every `cd` target, each joined to the one before (cd .claude && cd state -> .claude,
-    .claude/state). A target holding a variable or command substitution is skipped."""
+CD_WORDS = {"cd", "pushd", "chdir", "set-location", "push-location", "sl"}
+
+
+def cd_dirs(cmd, starts, root, depth=0):
+    """Directories a shell command may run in besides the project root, relative to it or absolute: `starts` (the shell's
+    directory when the call began, see cwd_rel) and where every `cd` leads, also inside sh -c / eval strings. Each `cd`
+    is read from where the ones before it lead AND from the start directories, because an earlier one may not have held:
+    it failed, ran in a subshell, was undone (cd -, popd), or could not be read ($VAR, $(...): those are skipped).
+    Stops above MAX_SHELL_DIRS; the caller denies such a command."""
+    rootn, win = _root_norm(root)
+    starts = dict.fromkeys(["", *starts])
+    here, seen = starts, dict(starts)
     try:
-        segs = _segments(cmd)
+        stages = [st for pipe in _split(_shell_words(cmd)) for st in pipe]
     except ValueError:
-        return [base] if base else []
-    out, cwd = ([base] if base else []), base
-    for seg in segs:
-        i = _command_index(seg)
-        if i is None or _base(seg[i]) not in ("cd", "pushd", "chdir"):
+        stages = []
+    for stage in stages:
+        i = _command_index([w for w, _q in stage])
+        if i is None:
             continue
-        args = [w for w in seg[i + 1:] if not w.startswith("-")]
-        if not args or "$" in args[0]:
+        if depth < 3:
+            for nested in _stage_marks(stage, i, lambda _w: False)[1]:
+                seen.update(dict.fromkeys(cd_dirs(nested, [*starts, *here], root, depth + 1)))
+        while _base(stage[i][0]) in ("command", "builtin") and i + 1 < len(stage):
+            i += 1
+        args = [w for w, _q in stage[i + 1:] if not w.startswith("-")]
+        if _base(stage[i][0]) not in CD_WORDS or not args or re.search(r"\$| ; ", args[0]):  # " ; ": see _shell_words
             continue
-        a = _norm(args[0])
-        cwd = a if (a.startswith(("/", "~")) or re.match(r"^[A-Za-z]:/", a)) else posixpath.join(cwd, a)
-        if cwd not in out:
-            out.append(cwd)
-    return out[:limit]
+        target, there = _norm(os.path.expanduser(args[0])), {}
+        for d in {**starts, **here}:
+            step = _join(d, target)
+            if len(step) > 4096:  # longer than a path can be: this `cd` fails
+                continue
+            flat = posixpath.normpath(step)
+            there[flat] = None
+            # Through a link there are two readings of `..`: `cd ..` returns to the link's parent, but `rm ../x` and
+            # cd -P start from where the link points. Keep that directory as well when it is another one.
+            spelled = posixpath.normpath(_join(rootn, flat))
+            for real in (_abs_norm(step, root)[0], _abs_norm(flat, root)[0]):
+                if real != (spelled.casefold() if win else spelled):
+                    there[real] = None
+        here = there
+        seen.update(here)
+        if len(seen) > MAX_SHELL_DIRS + 2:
+            break
+    return [d for d in seen if d not in ("", ".")]
 
 
 def _flags(args):
@@ -1967,7 +2021,7 @@ def _overdue():
 
 
 def enforce(inp, manifest, root, ledger_path, store_source):
-    global _T0
+    global _T0, _SHELL_DIRS
     _T0 = time.monotonic()  # after the gate lock: time waiting for parallel calls is not ours
     tool = inp.get("tool_name", "")
     ti = inp.get("tool_input", {}) or {}
@@ -2010,6 +2064,11 @@ def enforce(inp, manifest, root, ledger_path, store_source):
     # Size cap: E2/E3/E5 scan the command text and a scan that outlives the hook timeout fails open.
     if tool in SHELL_TOOLS and len(shell_command(tool, ti).encode("utf-8")) > MAX_COMMAND_BYTES:
         deny(ledger_path, event, "E0", f"shell command exceeds {MAX_COMMAND_BYTES} bytes; fail-closed")
+    if tool in SHELL_TOOLS:  # before E2 and E5: where the command's relative words point
+        cmd = shell_command(tool, ti)
+        _SHELL_DIRS = cd_dirs(cmd if tool == "Bash" else ps_as_bash(cmd), [cwd_rel(inp.get("cwd"), root)], root)
+        if len(_SHELL_DIRS) > MAX_SHELL_DIRS:
+            deny(ledger_path, event, "E0", f"command changes directory too often (over {MAX_SHELL_DIRS} places to check); fail-closed")
 
     # E2 protected governance files: built-ins + state directory + resolved manifest/ledger/counter
     # + manifest extras, all case-insensitive (a case-insensitive file system can exist anywhere).
@@ -2063,7 +2122,7 @@ def enforce(inp, manifest, root, ledger_path, store_source):
         return (any(rx.search(f) for f in _path_forms(word, root) for rx, _l in rules)
                 or (GLOB_CHARS.search(word) and glob_hit(word, names, root) is not None))
 
-    targets, globs = e2_targets(tool, ti, root, hits, inp.get("cwd"))
+    targets, globs = e2_targets(tool, ti, root, hits)
     for target in targets:
         if _overdue():
             deny(ledger_path, event, "E0", f"E2 check exceeded {TIME_BUDGET_S:g} s; fail-closed")
@@ -2171,7 +2230,7 @@ def enforce(inp, manifest, root, ledger_path, store_source):
                              if not re.match(r"(?i)^(?!file:)[a-z][a-z0-9+.-]*://", t)]  # not a URL: //host/x would read as UNC
             except ValueError:
                 deny(ledger_path, event, "E0", "command could not be tokenised for E5; fail-closed")
-            for tok in dict.fromkeys(toks):  # de-duplicated: path_key resolves the file system
+            for tok in dict.fromkeys(p for t in toks for p in _placed(t)):  # de-duplicated: path_key resolves the file system
                 if _overdue():
                     deny(ledger_path, event, "E0", f"E5 check exceeded {TIME_BUDGET_S:g} s; fail-closed")
                 key = path_key(tok, root)
@@ -2250,6 +2309,8 @@ def main():
         enforce(inp, manifest, root, ledger_path, store_source)
     except SystemExit:
         raise
+    except OverBudget:
+        deny(ledger_path, make_event(inp, root, store_source), "E0", f"path checks exceeded {TIME_BUDGET_S:g} s; fail-closed")
     except OSError as exc:  # strerror only: str(exc) carries the file path
         emit_deny("E0", f"gate internal error ({exc.__class__.__name__}: {exc.strerror or 'I/O error'}); fail-closed")
     except Exception as exc:

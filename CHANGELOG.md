@@ -7,6 +7,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force-field — 2.3.5 / marketplace — 2.3.5 — unreleased
+
+### Fixed
+
+- **The gate judges relative paths from the shell's working directory everywhere.** It already used the working directory for part of E2, and only inside the project. The check on removing or moving the project, `.claude/` or the governed registry, rule E5, and PowerShell commands read relative paths from the project root alone. All of them now read a relative path from the project root, from the directory the hook input reports (inside or outside the project) and from every literal `cd` in the command, nested command strings included. Nothing that was denied for a path read from the project root is allowed now.
+- A command after a closing parenthesis (`(...); command`) is read as a command of its own.
+- A command whose `cd`s lead to more than 128 places is denied (E0) instead of being checked for the first eight directories only.
+
+### Changed for users
+
+- With E5 on (`session_written_exec: deny`), a command that names a file the session wrote is now denied from a subfolder too, as it already was from the project root: for example a test runner started in `packages/app` on a test file the session just wrote. `session_written_exec_allow` exempts such files as before (its patterns are relative to the project root).
+
+### Tests
+
+- `hooks/test/run_working_dir.sh` (in `run_all.sh` and the Linux CI job).
+
+---
+
 ## force — 2.3.4 / marketplace — 2.3.4 — 2026-12-23
 
 ### Changed
