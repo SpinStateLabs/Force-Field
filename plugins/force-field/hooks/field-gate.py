@@ -1921,6 +1921,7 @@ def cd_dirs(cmd, starts, root, depth=0):
     is read from where the ones before it lead AND from the start directories, because an earlier one may not have held:
     it failed, ran in a subshell, was undone (cd -, popd), or could not be read ($VAR, $(...): those are skipped).
     Stops above MAX_SHELL_DIRS; the caller denies such a command."""
+    rootn, win = _root_norm(root)
     starts = dict.fromkeys(["", *starts])
     here, seen = starts, dict(starts)
     try:
@@ -1944,10 +1945,14 @@ def cd_dirs(cmd, starts, root, depth=0):
             step = _join(d, target)
             if len(step) > 4096:  # longer than a path can be: this `cd` fails
                 continue
-            flat = posixpath.normpath(step)  # `cd link; cd ..` returns to the link's parent ...
+            flat = posixpath.normpath(step)
             there[flat] = None
-            if ".." in step.split("/") and _abs_norm(step, root)[0] != _abs_norm(flat, root)[0]:
-                there[step] = None  # ... or, with cd -P, to the parent of what the link points to
+            # Through a link there are two readings of `..`: `cd ..` returns to the link's parent, but `rm ../x` and
+            # cd -P start from where the link points. Keep that directory as well when it is another one.
+            spelled = posixpath.normpath(_join(rootn, flat))
+            for real in (_abs_norm(step, root)[0], _abs_norm(flat, root)[0]):
+                if real != (spelled.casefold() if win else spelled):
+                    there[real] = None
         here = there
         seen.update(here)
         if len(seen) > MAX_SHELL_DIRS + 2:

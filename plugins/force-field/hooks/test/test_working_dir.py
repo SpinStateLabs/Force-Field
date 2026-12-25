@@ -118,7 +118,8 @@ def main():
     else:
         case("E2", PROJ, "cd .claude/lnk; cd ..; rm -r state")
         os.symlink(os.path.join(dot, "agents"), os.path.join(PROJ, "agents"), target_is_directory=True)
-        case("E2", PROJ, "cd -P agents; cd ..; cd agents; rm -r ../state")
+        for command in ("cd agents; rm -r ../state", "cd -P agents; cd ..; cd agents; rm -r ../state"):
+            case("E2", PROJ, command)
     # more directories than the gate follows: denied, not judged by the first ones only
     case("E0", PROJ, "".join("cd d%d; " % n for n in range(40)) + "ls")
 
