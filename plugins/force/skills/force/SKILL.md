@@ -14,7 +14,7 @@ Apply this skill when ANY of the following is true:
 1. The user invokes `/force` (any subcommand)
 2. The user has FORCE enabled in the state file (master: true) AND the request involves analytical work, decision support, financial analysis, code review, audit work, technical writing, or any output that will drive a decision
 3. The user explicitly asks to apply FORCE, FORCE protocol, or any individual component (F/O/R/C/E)
-4. The user is operating under a `userPreferences` block that references FORCE
+4. The user's own standing instructions mention FORCE
 
 Do NOT apply this skill for: casual conversation, creative writing without analytical bent, simple lookups, or when the user has FORCE disabled (master: false) and hasn't explicitly invoked it.
 
@@ -112,4 +112,4 @@ Be terse. No filler. The user is auditing the state, not reading prose.
 
 ## Limitations to flag if asked
 
-This skill is built for Claude Code (file-based skills + state). For Claude.ai, the equivalent is editing `userPreferences` in account settings — toggles can't be invoked mid-conversation there. For API integrations, inject the relevant protocol blocks into the system prompt directly. See `https://spinstatelabs.ca/force` for the full kit including Claude.ai-compatible system prompt and n8n workflow JSON.
+This skill is built for Claude Code, which can keep the toggles in a file. The Claude.ai app cannot switch components in the middle of a conversation: there, the user pastes the protocol text into their personal instructions. In an API integration, the developer adds the active protocol blocks to the system prompt. The plugin's README links to the full kit.
