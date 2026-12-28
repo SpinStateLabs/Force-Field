@@ -33,19 +33,7 @@ Each component is independently toggleable via the `/force` slash command. State
 | `draft` | F+C | Writing assistance |
 | `audit` | F+R+C+E | Document review against source material |
 
-## File structure
-
-```
-force/
-├── skills/
-│   └── force/
-│       ├── SKILL.md                    # When and how to apply
-│       ├── protocol.md                 # The 5 letter blocks
-│       └── protocol-defaults.json      # Seed state for first run
-├── commands/
-│   └── force.md                        # /force slash command logic
-└── README.md
-```
+## Where the state is kept
 
 State lives outside the plugin at `~/.force/state.json` so it survives plugin updates.
 
@@ -64,4 +52,4 @@ For casual conversation or simple lookups, the skill stays passive.
 
 ## License
 
-MIT — see [LICENSE](../../LICENSE)
+MIT
