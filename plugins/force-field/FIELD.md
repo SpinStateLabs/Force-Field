@@ -19,7 +19,7 @@ across all five. The `/field` command generates, validates, and audits it.
 
 ```
 /plugin marketplace add SpinStateLabs/Force-Field
-/plugin install field@force-field
+/plugin install force-field@force-field
 /reload-plugins
 /field
 ```
@@ -110,7 +110,7 @@ runtime_protocol:
   preset: analysis
 ```
 
-Install both: `/plugin install force@force-field` and `/plugin install field@force-field`.
+One install brings in both: `/plugin install force-field@force-field`.
 
 ## Runtime enforcement (v1.1+)
 
@@ -169,7 +169,7 @@ reduces the ledger part); such a call is now blocked with Claude Code's notice i
 If every tool call is blocked with `... field-gate.sh"]: timed out; blocking because onFailure is "block"`, act in a terminal (the agent
 cannot, its calls are the ones blocked): check that `sh -c 'echo ok'` and `python3 -c 'import yaml'` (or `py -3`, `python`) start; on
 Windows with Git for Windows in a non-standard place set `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe` and start a new session. To get
-working at once, `claude plugin disable field@force-field` (then a new session), `--bare` (API-key auth only, not a claude.ai login), or
+working at once, `claude plugin disable force-field@force-field` (then a new session), `--bare` (API-key auth only, not a claude.ai login), or
 `disableAllHooks: true` turn the gate off entirely, which leaves governed projects unprotected until it is re-enabled. The live check is `hooks/test/run_timeout_live.sh` (needs a
 logged-in `claude`; three `claude -p` invocations of up to 2 turns each, case A may end with `error_max_turns`; not in CI).
 

@@ -24,16 +24,15 @@ In any Claude Code session:
 /plugin marketplace add SpinStateLabs/Force-Field
 ```
 
-Then install plugins:
+Then install one plugin, `force-field` or `force`, not both:
 
 ```
-/plugin install force@force-field
-/plugin install field@force-field
-/plugin install force-field@force-field   # or this one alone: installs force + field as dependencies
+/plugin install force-field@force-field   # FORCE and FIELD in one package
+/plugin install force@force-field         # or this one: FORCE only
 /reload-plugins
 ```
 
-Verify with `/force` (current FORCE state) and `/field` (current FIELD state).
+Verify with `/force` (current FORCE state) and, with `force-field`, `/field` (current FIELD state).
 
 ## What is FORCE?
 
