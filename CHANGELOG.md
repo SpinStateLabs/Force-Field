@@ -7,7 +7,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
-## force-field — 2.3.5 / marketplace — 2.3.5 — unreleased
+## Docs — 2026-12-28
+
+### Fixed
+
+- The root README, `INSTALL.md` and `FIELD.md` told people to install or disable `field@force-field`, a plugin the marketplace no longer lists since 2.0.0. They now name `force-field@force-field`. No code or version change.
+
+---
+
+## force-field — 2.3.5 / marketplace — 2.3.5 — 2026-12-24
 
 ### Fixed
 

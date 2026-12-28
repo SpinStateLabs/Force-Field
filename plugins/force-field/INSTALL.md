@@ -20,11 +20,11 @@ project directory you run it from. One manifest per agent.
 
 ## Method A — Claude Code native install (recommended)
 
-FIELD ships in the Force-Field marketplace alongside FORCE:
+FIELD ships in the `force-field` plugin, together with FORCE:
 
 ```
 /plugin marketplace add SpinStateLabs/Force-Field
-/plugin install field@force-field
+/plugin install force-field@force-field
 ```
 
 Then:
@@ -34,11 +34,7 @@ Then:
 /field
 ```
 
-That's the whole install. Install FORCE too if you haven't — FIELD wraps it:
-
-```
-/plugin install force@force-field
-```
+That's the whole install. FORCE is included, so don't install the separate `force` plugin beside it.
 
 The **Enforcement Gate** (`hooks/`, a `PreToolUse` hook) is registered only by this method — plugin
 hooks load from the plugin root. Methods B and C install the skill and command only; they do not
