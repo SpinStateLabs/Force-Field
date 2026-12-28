@@ -11,7 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ### Changed
 
-- `force`: removed text that the Anthropic directory's automatic text check could still refuse. The README no longer lists the plugin's files, the skill no longer names account settings or a web address, and the manifest no longer has a `$schema` line.
+- `force`: removed text that the Anthropic directory's automatic text check could still refuse. The README no longer lists the plugin's files, the skill no longer names account settings or a web address, and the manifest no longer has a `$schema` line. The comment in the default state no longer names a path or calls a user's own state file the default.
+- `force` also applies when the user's own standing instructions mention FORCE, in any form; before, the text named one settings block.
+- `force` now carries its own copy of the MIT licence.
 
 ### Unchanged
 
