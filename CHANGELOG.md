@@ -7,6 +7,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Adherence to
 
 ---
 
+## force — 2.3.6 / marketplace — 2.3.6 — 2026-12-28
+
+### Changed
+
+- `force`: removed text that the Anthropic directory's automatic text check could still refuse. The README no longer lists the plugin's files, the skill no longer names account settings or a web address, and the manifest no longer has a `$schema` line.
+
+### Unchanged
+
+- The FORCE rules, the `/force` command, the presets, the defaults and where the state is kept. `force-field` stays at 2.3.5.
+
+---
+
 ## force-field — 2.3.5 / marketplace — 2.3.5 — unreleased
 
 ### Fixed
