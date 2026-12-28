@@ -175,6 +175,30 @@ logged-in `claude`; three `claude -p` invocations of up to 2 turns each, case A 
 
 ## Limitations
 
+### Enforced vs Declared
+
+What the plugin enforces at runtime in Claude Code, and what it only declares. "Enforced" means the
+Enforcement Gate (a local `PreToolUse` hook) denies or records the call; "Declared" means the manifest
+states it and `/field validate` checks it is present, but nothing at runtime stops a call that breaks it.
+Details and caveats are in "Runtime enforcement" above and the rest of this section.
+
+| Control | Status | What enforces it | Limits |
+|---|---|---|---|
+| E1 kill switch | Enforced | Gate denies every gated call while the sentinel file exists | The estate kill reaches the gate only through a host watcher that writes `local_sentinel`; without `sentinel_max_age_s`, a stopped watcher drops an estate kill silently |
+| E2 protected paths | Enforced | Gate denies edits and commands that touch the manifest, settings, hooks or `.claude/state/` | Matches command text: an accident guard, not a security boundary (see the known-bypass register) |
+| E3 irreversible actions | Enforced | Gate denies commands matching `deny_patterns` | Only listed patterns; `require_human_approval` is a prompt to whoever holds the terminal, and can run unattended outside `default` permission mode |
+| E4 call budget | Enforced | Gate denies calls past the per-session ceiling | Counts tool calls, not dollars |
+| E5 session-written execution | Enforced when opted in | Gate denies running a file this session wrote | Off by default; text matching, same limits as E2 |
+| E0 missing manifest | Enforced | Gate denies every gated call when FIELD state exists but the manifest is missing or unreadable | A project with no manifest and no FIELD state is ungoverned |
+| L ledger | Enforced | Every gate decision is appended and sha-256 hash-chained; `/field verify` checks it offline | Tamper-evident, not tamper-proof; unkeyed; deletion is caught only with the opt-in `FIELD_ANCHOR_DIR` |
+| Gate-hook failure (`onFailure: block`) | Declared | Not yet released (ADR-0081) | On Claude Code before 2.1.295 a failed or timed-out hook lets the call through |
+| Ungated tools | Not covered | None | Read, Glob, Grep, LS, NotebookRead and TodoWrite are never gated |
+| F Federated | Declared | Manifest only | Not enforced at runtime |
+| I Identity | Declared | Manifest only | Not enforced at runtime |
+| D Delegation | Declared | Manifest only | Not enforced at runtime |
+| Dollar spend cap | Declared | None; E4 is a tool-call proxy | No dollar limit is enforced |
+| The plugin itself | Can be turned off | Claude Code | `--bare`, `disableAllHooks`, disabling the plugin, or managed settings that restrict hooks turn every row above off |
+
 Enforcement and Ledger are runtime-enforced in Claude Code (E1–E5, L above); Federated, Identity
 and Delegation remain declared, not enforced. The spend cap remains a tool-call proxy. The ledger
 hash chain is tamper-evident, not tamper-proof: `/field verify` detects an edit that breaks a

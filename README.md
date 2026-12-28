@@ -1,8 +1,25 @@
 # Force-Field
 
-Spin State Labs' Claude Code plugin marketplace. The home of the **Force Field Protocol** — Spin State's approach to building AI that's defensible in production.
+Force-Field is the agentic harness for safer AI from Spin State Labs, and this repository is its Claude Code plugin marketplace. **FORCE** governs what the model says: no flattery, premises challenged, sources cited, reasoning shown, confidence tagged. **FIELD** governs what an agent may do: a per-agent manifest plus a local Enforcement Gate with a kill switch, protected paths, tool-call budgets and a hash-chained ledger. In Claude Code, one install brings in both.
 
-## What's the Force Field Protocol?
+Other tools watch what your agent does. Force-Field also governs what it says.
+
+Built for developers and small teams. It works alongside Claude Code managed settings and enterprise security suites; it does not replace them.
+
+## What runs where
+
+- **Default (local) mode:** the Enforcement Gate and its ledger run on your machine, and the plugin makes no network calls of its own.
+- **Estate mode (opt-in):** setting `estate_mode=estate` connects the plugin to a FIELD estate you point it at. Conformance Sentinel, the control-plane service that checks agent actions against the manifest, runs in the estate, not in the default local install. In estate mode the MCP traffic of the `field-estate` server goes to your estate URL.
+
+Details: [plugins/force-field/README.md](plugins/force-field/README.md#what-it-runs-sends-or-fetches).
+
+## Limits
+
+- The gate's command parser is an accident guard, not a security boundary. See [FIELD.md](plugins/force-field/FIELD.md).
+- Claude Code settings such as `disableAllHooks` (and `--bare`) turn the gate off, and managed settings can disable plugin hooks, which leaves governed projects unprotected until re-enabled.
+- Federated, Identity and Delegation remain declared in the manifest, not enforced. The [Enforced vs Declared](plugins/force-field/FIELD.md#enforced-vs-declared) table lists every control, its status and its limits.
+
+## What's in the marketplace?
 
 Two layers, three plugins, one marketplace:
 
